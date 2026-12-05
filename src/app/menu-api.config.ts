@@ -1,2 +1,6 @@
-export const MENU_API_URL = (token: string) => `/api/scan?token=${encodeURIComponent(token)}`;
-export const ORDER_API_URL = '/api/order';
+const API_BASE_URL = 'https://hotelfe.onrender.com/'
+
+export const MENU_API_URL = (token: string) =>
+  `${API_BASE_URL}/api/scan?token=${encodeURIComponent(token)}`;
+
+

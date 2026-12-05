@@ -1,14 +1,219 @@
-<main class="admin-orders-page">
-  <div class="brand" aria-label="bitely">
-    🍴 bite<span>ly</span>
-  </div>
+<style>
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f2f5f3;
+}
 
-  <h1>Confirmed orders</h1>
+.admin-orders-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 18px 56px;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: #15231e;
+  line-height: 1.5;
+}
+
+/* Header */
+.page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid #15231e;
+}
+.brand { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.3px; }
+.brand span { color: #e3a21a; }
+h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+h2 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 700; }
+p { margin: 4px 0; color: #5f6f68; }
+
+/* Messages */
+.state-msg { padding: 18px 0; }
+.state-error { color: #c0392b; font-weight: 600; }
+
+[role='alert'],
+[role='status'] {
+  padding: 11px 14px;
+  margin: 0 0 16px;
+  border-radius: 8px;
+  border-left: 4px solid;
+  font-weight: 600;
+}
+[role='alert']  { background: #fdecea; color: #a93226; border-color: #c0392b; }
+[role='status'] { background: #e3f4ec; color: #0f5c4d; border-color: #0f5c4d; }
+
+/* Bill card */
+.bill-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 22px;
+  margin-bottom: 26px;
+  background: #0f5c4d;
+  color: #fff;
+  border-radius: 12px;
+}
+.bill-card p { color: #cfe6dd; margin: 0; }
+.bill-card .btn-primary { background: #e3a21a; color: #15231e; }
+.bill-card .btn-primary:hover:not(:disabled) { background: #f0b232; }
+
+/* Filter */
+.filter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.filter-row label { font-weight: 600; }
+select {
+  padding: 9px 36px 9px 14px;
+  font-size: 0.95rem;
+  color: #15231e;
+  background: #fff;
+  border: 1px solid #c5d1ca;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 20px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-small { padding: 7px 14px; font-size: 0.85rem; }
+.btn-primary { background: #0f5c4d; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #0b4a3e; }
+.btn-outline { background: #fff; color: #15231e; border-color: #c5d1ca; }
+.btn-outline:hover:not(:disabled) { border-color: #15231e; }
+.btn-danger { background: #fff; color: #c0392b; border-color: #e6b8b2; }
+.btn-danger:hover:not(:disabled) { background: #fdecea; border-color: #c0392b; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn:focus-visible,
+select:focus-visible,
+input:focus-visible { outline: 3px solid #e3a21a; outline-offset: 2px; }
+
+/* Table */
+.table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #dce4df;
+  border-radius: 12px;
+}
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+thead th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #5f6f68;
+  background: #eaf0ec;
+  border-bottom: 1px solid #dce4df;
+  white-space: nowrap;
+}
+td { padding: 12px 16px; border-bottom: 1px solid #edf1ee; vertical-align: middle; }
+tr.group-start td { border-top: 2px solid #dce4df; }
+tbody tr:first-child td { border-top: none; }
+tbody tr:last-child td { border-bottom: none; }
+
+.cell-id { font-weight: 700; }
+.cell-dish { font-weight: 600; }
+.cell-num { font-variant-numeric: tabular-nums; }
+.cell-action { white-space: nowrap; }
+.table-chip {
+  display: inline-block;
+  padding: 3px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f5c4d;
+  background: #e3f4ec;
+  border-radius: 999px;
+}
+
+/* Edit popup */
+.edit-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(21, 35, 30, 0.6);
+}
+.edit-popup {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.edit-popup h2 { margin-bottom: 14px; font-size: 1.2rem; }
+
+.edit-item {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid #edf1ee;
+}
+.edit-item label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #5f6f68;
+}
+.edit-item input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font-size: 1rem;
+  color: #15231e;
+  border: 1px solid #c5d1ca;
+  border-radius: 8px;
+}
+.btn-close { width: 100%; margin-top: 14px; }
+
+/* Phones */
+@media (max-width: 600px) {
+  .admin-orders-page { padding: 20px 12px 40px; }
+  .bill-card { padding: 16px; }
+  .bill-card .btn { width: 100%; }
+  .filter-row { flex-wrap: wrap; }
+  td, thead th { padding: 10px 12px; font-size: 0.88rem; }
+  .edit-item { flex-wrap: wrap; }
+  .edit-item label { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
+</style>
+
+<main class="admin-orders-page">
+  <header class="page-header">
+    <div class="brand" aria-label="bitely">
+      🍴 bite<span>ly</span>
+    </div>
+    <h1>Confirmed orders</h1>
+  </header>
 
   @if (isloading()) {
-    <p>Loading orders...</p>
+    <p class="state-msg">Loading orders...</p>
   } @else if (error()) {
-    <p>{{ error() }}</p>
+    <p class="state-msg state-error">{{ error() }}</p>
   } @else {
     @if (approvalError()) {
       <p role="alert">{{ approvalError() }}</p>
@@ -17,81 +222,91 @@
       <p role="status">{{ approvalMessage() }}</p>
     }
 
-    <section aria-labelledby="bill-heading">
-      <h2 id="bill-heading">Generate a bill</h2>
-      <p>Enter the table name after its orders have been dispatched.</p>
-      <button type="button" (click)="openBill()">Generate bill</button>
+    <section class="bill-card" aria-labelledby="bill-heading">
+      <div class="bill-text">
+        <h2 id="bill-heading">Generate a bill</h2>
+        <p>Enter the table name after its orders have been dispatched.</p>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="openBill()">Generate bill</button>
     </section>
 
-    <label for="table-filter">Select table:</label>
+    <div class="filter-row">
+      <label for="table-filter">Select table:</label>
 
-    <select
-      id="table-filter"
-      [value]="selectedTable()"
-      (change)="selectTable($event)">
-      <option value="all">All tables</option>
+      <select
+        id="table-filter"
+        [value]="selectedTable()"
+        (change)="selectTable($event)">
+        <option value="all">All tables</option>
 
-      @for (table of tableNumbers(); track table) {
-        <option [value]="table">{{ table }}</option>
-      }
-    </select>
+        @for (table of tableNumbers(); track table) {
+          <option [value]="table">{{ table }}</option>
+        }
+      </select>
+    </div>
 
     @if (filteredOrders().length === 0) {
-      <p>No confirmed orders for this table.</p>
+      <p class="state-msg">No confirmed orders for this table.</p>
     } @else {
-      <table>
-        <thead>
-          <tr>
-            <th>Order ID</th>
-            <th>Table Number</th>
-            <th>Dish Name</th>
-            <th>Price</th>
-            <th>Quantity</th>
-            @if (hasUnapprovedOrders()) {
-              <th>Action</th>
-            }
-            <th>Edit</th>
-          </tr>
-        </thead>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Table Number</th>
+              <th>Dish Name</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              @if (hasUnapprovedOrders()) {
+                <th>Action</th>
+              }
+              <th>Edit</th>
+            </tr>
+          </thead>
 
-        <tbody>
-          @for (order of filteredOrders(); track order.id ?? $index) {
-            @for (item of order.items; track item.Dish) {
-              <tr>
-                @if ($first) {
-                  <td [attr.rowspan]="order.items.length">{{ order.id }}</td>
-                  <td [attr.rowspan]="order.items.length">{{ order.table }}</td>
-                }
-                <td>{{ item.Dish }}</td>
-                <td>₹{{ item.Price }}</td>
-                <td>{{ item.quantity }}</td>
-                @if ($first && hasUnapprovedOrders()) {
-                  <td [attr.rowspan]="order.items.length">
-                    @if (order.id && !approvedOrderIds().has(order.id)) {
+          <tbody>
+            @for (order of filteredOrders(); track order.id ?? $index) {
+              @for (item of order.items; track item.Dish) {
+                <tr [class.group-start]="$first">
+                  @if ($first) {
+                    <td class="cell-id" [attr.rowspan]="order.items.length">{{ order.id }}</td>
+                    <td class="cell-table" [attr.rowspan]="order.items.length">
+                      <span class="table-chip">{{ order.table }}</span>
+                    </td>
+                  }
+                  <td class="cell-dish">{{ item.Dish }}</td>
+                  <td class="cell-num">₹{{ item.Price }}</td>
+                  <td class="cell-num">{{ item.quantity }}</td>
+                  @if ($first && hasUnapprovedOrders()) {
+                    <td class="cell-action" [attr.rowspan]="order.items.length">
+                      @if (order.id && !approvedOrderIds().has(order.id)) {
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-small"
+                          [disabled]="approvingOrderId() !== null || !order.id"
+                          (click)="approveOrder(order)">
+                          {{ approvingOrderId() === order.id ? 'Approving...' : 'Approve' }}
+                        </button>
+                      }
+                    </td>
+                  }
+                  @if ($first) {
+                    <td class="cell-action" [attr.rowspan]="order.items.length">
                       <button
                         type="button"
-                        [disabled]="approvingOrderId() !== null || !order.id"
-                        (click)="approveOrder(order)">
-                        {{ approvingOrderId() === order.id ? 'Approving...' : 'Approve' }}
+                        class="btn btn-outline btn-small"
+                        [disabled]="!order.id"
+                        (click)="openEdit(order)">
+                        Edit
                       </button>
-                    }
-                  </td>
-                }
-                @if ($first) {
-                  <td [attr.rowspan]="order.items.length">
-                    <button
-                      type="button"
-                      [disabled]="!order.id"
-                      (click)="openEdit(order)">
-                      Edit
-                    </button>
-                  </td>
-                }
-              </tr>
+                    </td>
+                  }
+                </tr>
+              }
             }
-          }
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     }
 
     @if (editingOrder(); as order) {
@@ -107,7 +322,7 @@
           }
 
           @if (order.items.length === 0) {
-            <p>This order has no items.</p>
+            <p class="state-msg">This order has no items.</p>
           } @else {
             @for (item of order.items; track item.Dish) {
               <div class="edit-item">
@@ -123,12 +338,14 @@
                 </label>
                 <button
                   type="button"
+                  class="btn btn-primary btn-small"
                   [disabled]="savingItem()"
                   (click)="saveItem(order, item, quantity.value)">
                   Save
                 </button>
                 <button
                   type="button"
+                  class="btn btn-danger btn-small"
                   [disabled]="savingItem()"
                   (click)="removeItem(order, item)">
                   Remove
@@ -137,7 +354,7 @@
             }
           }
 
-          <button type="button" (click)="closeEdit()">Close</button>
+          <button type="button" class="btn btn-outline btn-close" (click)="closeEdit()">Close</button>
         </section>
       </div>
     }

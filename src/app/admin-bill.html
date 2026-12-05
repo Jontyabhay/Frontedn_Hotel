@@ -1,54 +1,233 @@
+<style>
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f2f5f3;
+}
+
+.admin-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 18px 56px;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: #15231e;
+  line-height: 1.5;
+}
+
+/* Header */
+.page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid #15231e;
+}
+.brand { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.3px; }
+.brand span { color: #e3a21a; }
+h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+p { margin: 4px 0; color: #5f6f68; }
+
+/* Form card */
+.form-card {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  background: #fff;
+  border: 1px solid #dce4df;
+  border-radius: 12px;
+}
+.field {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label { font-size: 0.85rem; font-weight: 600; color: #5f6f68; }
+input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-size: 1rem;
+  color: #15231e;
+  background: #fff;
+  border: 1px solid #c5d1ca;
+  border-radius: 8px;
+}
+
+/* Buttons */
+.btn {
+  padding: 11px 22px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-primary { background: #0f5c4d; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #0b4a3e; }
+.btn-outline { background: #fff; color: #15231e; border-color: #c5d1ca; }
+.btn-outline:hover:not(:disabled) { border-color: #15231e; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn:focus-visible,
+input:focus-visible { outline: 3px solid #e3a21a; outline-offset: 2px; }
+
+/* Messages */
+.state-msg { padding: 8px 0 16px; }
+[role='alert'] {
+  padding: 11px 14px;
+  margin: 0 0 16px;
+  border-radius: 8px;
+  border-left: 4px solid #c0392b;
+  background: #fdecea;
+  color: #a93226;
+  font-weight: 600;
+}
+
+/* Bill */
+.bill-card {
+  background: #fff;
+  border: 1px solid #dce4df;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.bill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #0f5c4d;
+  color: #fff;
+}
+.bill-head .table-chip {
+  padding: 3px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #15231e;
+  background: #e3a21a;
+  border-radius: 999px;
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 440px; }
+thead th {
+  padding: 12px 20px;
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #5f6f68;
+  background: #eaf0ec;
+  border-bottom: 1px solid #dce4df;
+  white-space: nowrap;
+}
+td { padding: 12px 20px; border-bottom: 1px solid #edf1ee; }
+.cell-dish { font-weight: 600; }
+.cell-num { font-variant-numeric: tabular-nums; }
+th.num, td.num { text-align: right; }
+tbody tr:last-child td { border-bottom: none; }
+
+.bill-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #fff8e6;
+  border-top: 2px solid #e3a21a;
+}
+.bill-total h2 { font-size: 1.3rem; }
+
+/* Phones */
+@media (max-width: 600px) {
+  .admin-page { padding: 20px 12px 40px; }
+  .form-card { padding: 16px; }
+  .form-card .btn { width: 100%; }
+  td, thead th { padding: 10px 12px; font-size: 0.9rem; }
+  .bill-head, .bill-total { padding: 14px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
+</style>
+
 <main class="admin-page">
-  <div class="brand" aria-label="bitely">
-    🍴 bite<span>ly</span>
+  <header class="page-header">
+    <div class="brand" aria-label="bitely">
+      🍴 bite<span>ly</span>
+    </div>
+    <h1>Table bill</h1>
+  </header>
+
+  <div class="form-card">
+    <div class="field">
+      <label for="table-name">Table name</label>
+      <input
+        #tableNameInput
+        id="table-name"
+        type="text"
+        [value]="tableName()"
+        (input)="tableName.set(tableNameInput.value)">
+    </div>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="isLoading()"
+      (click)="generateBill(tableNameInput.value)">
+      Generate bill
+    </button>
   </div>
 
-  <h1>Table bill</h1>
-
-  <label for="table-name">Table name</label>
-  <input
-    #tableNameInput
-    id="table-name"
-    type="text"
-    [value]="tableName()"
-    (input)="tableName.set(tableNameInput.value)">
-  <button
-    type="button"
-    [disabled]="isLoading()"
-    (click)="generateBill(tableNameInput.value)">
-    Generate bill
-  </button>
-
   @if (isLoading()) {
-    <p>Generating bill...</p>
+    <p class="state-msg">Generating bill...</p>
   }
   @if (error()) {
     <p role="alert">{{ error() }}</p>
   }
   @if (bill(); as generatedBill) {
-    <h2>Table {{ generatedBill.table }}</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Item</th>
-          <th>Quantity</th>
-          <th>Price</th>
-          <th>Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (item of generatedBill.orders; track $index) {
-          <tr>
-            <td>{{ item.dish }}</td>
-            <td>{{ item.qty }}</td>
-            <td>₹{{ item.Price }}</td>
-            <td>₹{{ item.total }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <h2>Total bill: ₹{{ generatedBill.total_bill }}</h2>
+    <section class="bill-card">
+      <div class="bill-head">
+        <h2>{{ generatedBill.table }}</h2>
+        <span class="table-chip">Bill</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="num">Quantity</th>
+              <th class="num">Price</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of generatedBill.orders; track $index) {
+              <tr>
+                <td class="cell-dish">{{ item.dish }}</td>
+                <td class="cell-num num">{{ item.qty }}</td>
+                <td class="cell-num num">₹{{ item.Price }}</td>
+                <td class="cell-num num">₹{{ item.total }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bill-total">
+        <h2>Total bill: ₹{{ generatedBill.total_bill }}</h2>
+      </div>
+    </section>
   }
 
-  <button type="button" (click)="backToOrders()">Back to admin orders</button>
+  <button type="button" class="btn btn-outline" (click)="backToOrders()">Back to admin orders</button>
 </main>
