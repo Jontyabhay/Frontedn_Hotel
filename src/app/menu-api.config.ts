@@ -4,3 +4,4 @@ export const MENU_API_URL = (token: string) =>
   `${API_BASE_URL}/scan?token=${encodeURIComponent(token)}`;
 
 
+export const ORDER_API_URL = `${API_BASE_URL}/order`;
